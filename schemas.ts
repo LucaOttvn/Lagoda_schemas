@@ -1,6 +1,6 @@
 export type OperationOutcome = "tp" | "sl" | "dayEnd" | "ema" | "be" | "atr";
 export type Direction = "bullish" | "bearish";
-export type EntryName = "grey" | "blue" | "orange" | "red";
+export type EntryName = "grey" | "blue" | "orange" | "red" | "quick";
 export type Time = number;
 export type LineWidth = 1 | 2 | 3 | 4;
 export type EmaHandler = (candle: Candle) => EmaResult;
@@ -22,6 +22,21 @@ export interface StrategyParams {
   breakevenTrigger: number;
   breakevenMargin: number
   exitStrategy: OperationExitStrategy
+  /** Hard stop distance in ATR multiples. */
+  kSl?: number;
+  /** ATR trailing line arms after this many ATRs of favourable movement. */
+  kTrigger?: number;
+  /** Gap-size filter: minimum gapSize / ATR. */
+  minGapRatio?: number;
+  /** Thrust filter: minimum third-candle body / ATR. */
+  minBodyRatio?: number;
+  /**
+   * Quick entry: max gap-bar volume / median volume of the preceding bars.
+   * 0 or undefined disables the quick entry.
+   */
+  quickEntryVolumeMultiple?: number;
+  /** Bars before the gap used for the quick-entry median volume. */
+  quickEntryVolumeLookback?: number;
 }
 
 export interface ATR {
@@ -38,10 +53,15 @@ export interface StrategyResult {
 
 export interface ActiveFib {
   direction: Direction;
+  /** Gap width in price units (topPrice - bottomPrice). */
+  gapSize?: number;
+  /** Raw ATR on the bar that confirmed the gap. */
+  gapAtr?: number;
+  /** Third-candle body divided by the gap-bar ATR. */
+  gapBodyRatio?: number;
   lightGreenLevel: number;
   darkGreenLevel: number;
   orangeLevel: number;
-  greyLevel: number;
   blueLevel: number;
   redLevelFirst: number;
   redLevelSecond: number;
@@ -94,11 +114,14 @@ export interface StrategyCandle extends Candle {
   darkGreenLine: number
   lightGreenLine: number
   orangeLine: number
-  greyLine: number
   blueLine: number
   redLineFirst: number
   redLineSecond: number
   redLineThird: number
+  /** True when the detected gap passed every filter and armed the setup. */
+  gapAccepted?: boolean;
+  /** Why a detected gap was rejected. Absent when accepted. */
+  gapRejectReason?: string;
 }
 
 // - - OPERATION SCHEMAS - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
@@ -115,7 +138,18 @@ export interface Operation {
   bestPrice?: number;
   // Running most-adverse price reached while the op was open
   worstPrice?: number;
-  originalSl?: number;
+  /** ATR at entry, in price units. */
+  entryAtr?: number;
+  /** Trigger price computed at open. */
+  atrTriggerPrice?: number;
+  /** Gap context of the setup that produced this operation. */
+  gapSize?: number;
+  gapAtr?: number;
+  gapBodyRatio?: number;
+  /** How the operation was entered. */
+  entryMode?: "quick" | "retracement";
+  /** Gap-pattern volume divided by the pre-pattern median. */
+  quickVolumeRatio?: number;
 }
 
 export interface OperationEntry {
@@ -144,6 +178,18 @@ export interface OperationRecord {
   worstPrice?: number;
   slCoverage?: number;
   tpCoverage?: number;
+  /** ATR at entry, in price units. */
+  entryAtr?: number;
+  /** Trigger price computed at open. */
+  atrTriggerPrice?: number;
+  /** Gap context of the setup that produced this trade. */
+  gapSize?: number;
+  gapAtr?: number;
+  gapBodyRatio?: number;
+  /** How the trade was entered. */
+  entryMode?: "quick" | "retracement";
+  /** Gap-pattern volume divided by the pre-pattern median. */
+  quickVolumeRatio?: number;
 }
 
 export interface OperationStats {
