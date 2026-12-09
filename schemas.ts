@@ -1,4 +1,4 @@
-export type OperationOutcome = "tp" | "sl" | "dayEnd" | "ema" | "be" | "atr";
+export type OperationOutcome = "tp" | "sl" | "dayEnd" | "be" | "atr";
 export type Direction = "bullish" | "bearish";
 export type EntryName = "grey" | "blue" | "orange" | "red" | "quick";
 export type Time = number;
@@ -14,10 +14,7 @@ export interface StrategyParams {
   tp: number;
   sl: number
   ema1: number
-  ema2: number
   atr: ATR
-  // This param represents the percentage of tp coverage that triggers the begin of the EMAs crossing checks.
-  emaCrossingTrigger: number;
   // This param represents the percentage of tp coverage that triggers the begin of the breakeven hit check.
   breakevenTrigger: number;
   breakevenMargin: number
@@ -107,7 +104,6 @@ export interface StrategyCandle extends Candle {
   dayHigh: number
   dayLow: number
   moving_average_01: number
-  moving_average_02: number
   atr: number
   gap: Gap | null
   currentOperation: Operation | null
@@ -161,7 +157,7 @@ export interface OperationEntry {
   entryName: EntryName;
 }
 
-export type OperationExitStrategy = 'tp' | 'ema' | 'atr'
+export type OperationExitStrategy = 'tp' | 'atr'
 
 export interface OperationRecord {
   id: string;
@@ -204,8 +200,6 @@ export interface OperationStats {
   atr: number;
   // Number of trades closed exactly at the breakeven entry price.
   be: number;
-  // Number of trades closed by an EMA crossover exit signal.
-  ema: number;
   // Number of trades force-closed at the end of the trading day.
   dayEnd: number;
   // Total number of profitable trades.
