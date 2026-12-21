@@ -1,6 +1,6 @@
 export type OperationOutcome = "tp" | "sl" | "dayEnd" | "be" | "atr";
 export type Direction = "bullish" | "bearish";
-export type EntryName = "grey" | "blue" | "orange" | "red" | "quick";
+export type EntryName = "quick";
 export type Time = number;
 export type LineWidth = 1 | 2 | 3 | 4;
 export type EmaHandler = (candle: Candle) => EmaResult;
@@ -27,13 +27,6 @@ export interface StrategyParams {
   minGapRatio?: number;
   /** Thrust filter: minimum third-candle body / ATR. */
   minBodyRatio?: number;
-  /**
-   * Quick entry: max gap-bar volume / median volume of the preceding bars.
-   * 0 or undefined disables the quick entry.
-   */
-  quickEntryVolumeMultiple?: number;
-  /** Bars before the gap used for the quick-entry median volume. */
-  quickEntryVolumeLookback?: number;
 }
 
 export interface ATR {
@@ -46,23 +39,6 @@ export interface StrategyResult {
   candles: StrategyCandle[]
   records: OperationRecord[];
   stats?: OperationStats;
-}
-
-export interface ActiveFib {
-  direction: Direction;
-  /** Gap width in price units (topPrice - bottomPrice). */
-  gapSize?: number;
-  /** Raw ATR on the bar that confirmed the gap. */
-  gapAtr?: number;
-  /** Third-candle body divided by the gap-bar ATR. */
-  gapBodyRatio?: number;
-  lightGreenLevel: number;
-  darkGreenLevel: number;
-  orangeLevel: number;
-  blueLevel: number;
-  redLevelFirst: number;
-  redLevelSecond: number;
-  redLevelThird: number;
 }
 
 export interface EmaResult {
@@ -107,14 +83,7 @@ export interface StrategyCandle extends Candle {
   atr: number
   gap: Gap | null
   currentOperation: Operation | null
-  darkGreenLine: number
-  lightGreenLine: number
-  orangeLine: number
-  blueLine: number
-  redLineFirst: number
-  redLineSecond: number
-  redLineThird: number
-  /** True when the detected gap passed every filter and armed the setup. */
+  /** True when the detected gap passed every filter and opened an operation. */
   gapAccepted?: boolean;
   /** Why a detected gap was rejected. Absent when accepted. */
   gapRejectReason?: string;
@@ -143,9 +112,7 @@ export interface Operation {
   gapAtr?: number;
   gapBodyRatio?: number;
   /** How the operation was entered. */
-  entryMode?: "quick" | "retracement";
-  /** Gap-pattern volume divided by the pre-pattern median. */
-  quickVolumeRatio?: number;
+  entryMode?: "quick";
 }
 
 export interface OperationEntry {
@@ -183,9 +150,7 @@ export interface OperationRecord {
   gapAtr?: number;
   gapBodyRatio?: number;
   /** How the trade was entered. */
-  entryMode?: "quick" | "retracement";
-  /** Gap-pattern volume divided by the pre-pattern median. */
-  quickVolumeRatio?: number;
+  entryMode?: "quick";
 }
 
 export interface OperationStats {
