@@ -1,4 +1,4 @@
-export type OperationOutcome = "tp" | "sl" | "dayEnd" | "be" | "atr";
+export type OperationOutcome = "tp" | "sl" | "dayEnd" | "be";
 export type Direction = "bullish" | "bearish";
 export type EntryName = "quick";
 export type Time = number;
@@ -18,11 +18,6 @@ export interface StrategyParams {
   // This param represents the percentage of tp coverage that triggers the begin of the breakeven hit check.
   breakevenTrigger: number;
   breakevenMargin: number
-  exitStrategy: OperationExitStrategy
-  /** Hard stop distance in ATR multiples. */
-  kSl?: number;
-  /** ATR trailing line arms after this many ATRs of favourable movement. */
-  kTrigger?: number;
   /** Gap-size filter: minimum gapSize / ATR. */
   minGapRatio?: number;
   /** Thrust filter: minimum third-candle body / ATR. */
@@ -31,8 +26,6 @@ export interface StrategyParams {
 
 export interface ATR {
   period: number,
-  multiplier: number,
-  trigger: number
 }
 
 export interface StrategyResult {
@@ -80,7 +73,6 @@ export interface StrategyCandle extends Candle {
   dayHigh: number
   dayLow: number
   moving_average_01: number
-  atr: number
   gap: Gap | null
   currentOperation: Operation | null
   /** True when the detected gap passed every filter and opened an operation. */
@@ -103,10 +95,6 @@ export interface Operation {
   bestPrice?: number;
   // Running most-adverse price reached while the op was open
   worstPrice?: number;
-  /** ATR at entry, in price units. */
-  entryAtr?: number;
-  /** Trigger price computed at open. */
-  atrTriggerPrice?: number;
   /** Gap context of the setup that produced this operation. */
   gapSize?: number;
   gapAtr?: number;
@@ -124,8 +112,6 @@ export interface OperationEntry {
   entryName: EntryName;
 }
 
-export type OperationExitStrategy = 'tp' | 'atr'
-
 export interface OperationRecord {
   id: string;
   dayKey: string;
@@ -141,10 +127,6 @@ export interface OperationRecord {
   worstPrice?: number;
   slCoverage?: number;
   tpCoverage?: number;
-  /** ATR at entry, in price units. */
-  entryAtr?: number;
-  /** Trigger price computed at open. */
-  atrTriggerPrice?: number;
   /** Gap context of the setup that produced this trade. */
   gapSize?: number;
   gapAtr?: number;
@@ -161,8 +143,6 @@ export interface OperationStats {
   tp: number;
   // Number of trades closed by hitting the standard Stop Loss.
   sl: number;
-  // Number of trades closed by the ATR Trailing Stop.
-  atr: number;
   // Number of trades closed exactly at the breakeven entry price.
   be: number;
   // Number of trades force-closed at the end of the trading day.
