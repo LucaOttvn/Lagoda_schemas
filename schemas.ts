@@ -4,6 +4,7 @@ export type EntryName = "quick";
 export type Time = number;
 export type LineWidth = 1 | 2 | 3 | 4;
 export type Timeframe = "1m" | "5m" | "15m" | "30m" | "1h" | "4h" | "1d" | "1w";
+export type OperationExitStrategy = "tp" | "atr";
 
 export interface StrategyParams {
   symbol: string;
@@ -16,6 +17,12 @@ export interface StrategyParams {
   // This param represents the percentage of tp coverage that triggers the begin of the breakeven hit check.
   breakevenTrigger: number;
   breakevenMargin: number
+  /** Exit mode: fixed percentage TP/SL or ATR-based TP/SL. */
+  exitStrategy: OperationExitStrategy;
+  /** Take profit multiplier applied to ATR(14) in the ATR TP/SL mode. */
+  tpMultiplier?: number;
+  /** Stop loss multiplier applied to ATR(14) in the ATR TP/SL mode. */
+  slMultiplier?: number;
   /** Gap-size filter: minimum gapSize / ATR. */
   minGapRatio?: number;
   /** Thrust filter: minimum third-candle body / ATR. */
