@@ -5,6 +5,7 @@ export type Time = number;
 export type LineWidth = 1 | 2 | 3 | 4;
 export type Timeframe = "1m" | "5m" | "15m" | "30m" | "1h" | "4h" | "1d" | "1w";
 export type OperationExitStrategy = "tp" | "atr";
+export type GapPosition = "top" | "mid" | "bottom";
 
 export interface StrategyParams {
   symbol: string;
@@ -98,6 +99,8 @@ export interface Operation {
   gapSize?: number;
   gapAtr?: number;
   gapBodyRatio?: number;
+  /** Day-range section where the setup gap occurred. */
+  position?: GapPosition;
   /** How the operation was entered. */
   entryMode?: "quick";
 }
@@ -130,6 +133,8 @@ export interface OperationRecord {
   gapSize?: number;
   gapAtr?: number;
   gapBodyRatio?: number;
+  /** Day-range section where the setup gap occurred. */
+  position: GapPosition;
   /** How the trade was entered. */
   entryMode?: "quick";
 }
@@ -152,6 +157,10 @@ export interface OperationStats {
   losses: number;
   // Win rate as a decimal (0.0 to 1.0). Calculated as: wins / (wins + losses). Breakeven trades are excluded.
   winRate: number;
+  // Win rate by gap day-range position (top, mid, bottom), same calculation as winRate.
+  winRateByPosition: Record<GapPosition, number>;
+  // Total number of operations by gap day-range position.
+  operationsByPosition: Record<GapPosition, number>;
   // Sum of all trades' raw percentage returns (e.g., +4.5 means +4.5% total).
   totalprofitAndLossPercentage: number;
   // The average percentage return per trade.
