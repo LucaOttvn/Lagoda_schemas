@@ -139,6 +139,14 @@ export interface OperationRecord {
   entryMode?: "quick";
 }
 
+export interface PositionDirectionStats {
+  operations: number;
+  /** Mean net profit per trade in dollars. */
+  meanNetPnl: number;
+  /** Wins / (wins + losses), breakeven excluded. */
+  winRate: number;
+}
+
 export interface OperationStats {
 
   // Total number of operations (trades) executed.
@@ -157,10 +165,8 @@ export interface OperationStats {
   losses: number;
   // Win rate as a decimal (0.0 to 1.0). Calculated as: wins / (wins + losses). Breakeven trades are excluded.
   winRate: number;
-  // Win rate by gap day-range position (top, mid, bottom), same calculation as winRate.
-  winRateByPosition: Record<GapPosition, number>;
-  // Total number of operations by gap day-range position.
-  operationsByPosition: Record<GapPosition, number>;
+  // Mean net PnL, operation count, and win rate by position and direction.
+  positionDirectionStats: Record<GapPosition, Record<Direction, PositionDirectionStats>>;
   // Sum of all trades' raw percentage returns (e.g., +4.5 means +4.5% total).
   totalprofitAndLossPercentage: number;
   // The average percentage return per trade.
