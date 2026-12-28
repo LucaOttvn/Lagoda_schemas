@@ -3,7 +3,6 @@ export type Direction = "bullish" | "bearish";
 export type EntryName = "quick";
 export type Time = number;
 export type LineWidth = 1 | 2 | 3 | 4;
-export type EmaHandler = (candle: Candle) => EmaResult;
 export type Timeframe = "1m" | "5m" | "15m" | "30m" | "1h" | "4h" | "1d" | "1w";
 
 export interface StrategyParams {
@@ -13,7 +12,6 @@ export interface StrategyParams {
   to: string;
   tp: number;
   sl: number
-  ema1: number
   atr: ATR
   // This param represents the percentage of tp coverage that triggers the begin of the breakeven hit check.
   breakevenTrigger: number;
@@ -32,11 +30,6 @@ export interface StrategyResult {
   candles: StrategyCandle[]
   records: OperationRecord[];
   stats?: OperationStats;
-}
-
-export interface EmaResult {
-  value: number;
-  newDay: boolean;
 }
 
 export interface Gap {
@@ -72,7 +65,6 @@ export interface Candle {
 export interface StrategyCandle extends Candle {
   dayHigh: number
   dayLow: number
-  moving_average_01: number
   gap: Gap | null
   currentOperation: Operation | null
   /** True when the detected gap passed every filter and opened an operation. */
