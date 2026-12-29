@@ -73,6 +73,10 @@ export interface Candle {
 export interface StrategyCandle extends Candle {
   dayHigh: number
   dayLow: number
+  /** Upper boundary of the middle 50% day-range zone (top/mid separator). */
+  midZoneHigh: number
+  /** Lower boundary of the middle 50% day-range zone (mid/bottom separator). */
+  midZoneLow: number
   gap: Gap | null
   currentOperation: Operation | null
   /** True when the detected gap passed every filter and opened an operation. */
