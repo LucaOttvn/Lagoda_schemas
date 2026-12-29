@@ -6,6 +6,7 @@ export type LineWidth = 1 | 2 | 3 | 4;
 export type Timeframe = "1m" | "5m" | "15m" | "30m" | "1h" | "4h" | "1d" | "1w";
 export type OperationExitStrategy = "tp" | "atr";
 export type GapPosition = "top" | "mid" | "bottom";
+export type EntryRetracementLevel = "candle1Open" | "candle2Open" | "candle3Open" | "candle3Close";
 
 export interface StrategyParams {
   symbol: string;
@@ -24,6 +25,12 @@ export interface StrategyParams {
   tpMultiplier?: number;
   /** Stop loss multiplier applied to ATR(14) in the ATR TP/SL mode. */
   slMultiplier?: number;
+  /** Percentage of the day range used for each outer zone (top and bottom); mid is the remainder. */
+  zoneOuterPercent?: number;
+  /** Entry level for gap setups: third-candle close or a structural candle-open retracement level. */
+  entryLevel?: EntryRetracementLevel;
+  /** Maximum number of bars a pending retracement entry stays active. */
+  entryExpiryBars?: number;
   /** Gap-size filter: minimum gapSize / ATR. */
   minGapRatio?: number;
   /** Thrust filter: minimum third-candle body / ATR. */
