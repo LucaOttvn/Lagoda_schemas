@@ -1,10 +1,10 @@
-export type OperationOutcome = "tp" | "sl" | "dayEnd" | "be";
+export type OperationOutcome = "tp" | "sl" | "dayEnd" | "be" | "trail";
 export type Direction = "bullish" | "bearish";
 export type EntryName = "quick";
 export type Time = number;
 export type LineWidth = 1 | 2 | 3 | 4;
 export type Timeframe = "1m" | "5m" | "15m" | "30m" | "1h" | "4h" | "1d" | "1w";
-export type OperationExitStrategy = "tp" | "atr";
+export type OperationExitStrategy = "tp" | "atr" | "chandelier";
 export type GapPosition = "top" | "mid" | "bottom";
 export type EntryRetracementLevel = "candle1Open" | "candle2Open" | "candle3Open" | "candle3Close";
 
@@ -25,6 +25,8 @@ export interface StrategyParams {
   tpMultiplier?: number;
   /** Stop loss multiplier applied to ATR(14) in the ATR TP/SL mode. */
   slMultiplier?: number;
+  /** ATR(14) multiplier for the chandelier trailing stop distance. */
+  chandelierMultiplier?: number;
   /** Percentage of the day range used for each outer zone (top and bottom); mid is the remainder. */
   zoneOuterPercent?: number;
   /** Entry level for gap setups: third-candle close or a structural candle-open retracement level. */
@@ -100,6 +102,8 @@ export interface Operation {
   entry: OperationEntry
   tp?: number;
   sl?: number;
+  /** Chandelier trailing stop distance in price (multiplier × entry ATR). */
+  trailDistance?: number;
   direction: Direction;
   outcome?: OperationOutcome;
   // Running most-favorable price reached while the op was open
@@ -166,6 +170,8 @@ export interface OperationStats {
   tp: number;
   // Number of trades closed by hitting the standard Stop Loss.
   sl: number;
+  // Number of trades closed by hitting a chandelier trailing stop.
+  trail: number;
   // Number of trades closed exactly at the breakeven entry price.
   be: number;
   // Number of trades force-closed at the end of the trading day.
